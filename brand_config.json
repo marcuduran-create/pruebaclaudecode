@@ -1,0 +1,12 @@
+{
+  "company_name": "Mi Empresa",
+  "industry": "Software B2B",
+  "tone": "profesional, cercano, innovador",
+  "primary_color": "#1A73E8",
+  "secondary_color": "#FFFFFF",
+  "accent_color": "#FF6B35",
+  "font_style": "bold",
+  "tagline": "Construyendo el futuro juntos",
+  "logo_path": "assets/logo.png",
+  "website": "www.miempresa.com"
+}

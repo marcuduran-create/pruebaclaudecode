@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Inicio{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div style="text-align:center; padding: 3rem 0 2rem;">
+    <h1 style="font-size:2.2rem; font-weight:800; margin-bottom:0.75rem;">
+      Generador de Contenido <span style="color:var(--primary);">Social Media</span>
+    </h1>
+    <p style="color:var(--text-muted); font-size:1.05rem; max-width:520px; margin:0 auto 2rem;">
+      Crea posts para Instagram y Facebook con imágenes de tu Google Drive,
+      texto generado por IA y composición automática. <strong>Todo en segundos.</strong>
+    </p>
+    <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+      <a href="/generator" class="btn btn-primary" style="font-size:1rem; padding:0.75rem 1.8rem;">
+        ✨ Crear contenido
+      </a>
+      <a href="/brand" class="btn btn-outline" style="font-size:1rem; padding:0.75rem 1.8rem;">
+        ⚙️ Configurar marca
+      </a>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.2rem; margin-top:1rem;">
+    <div class="card">
+      <div style="font-size:1.8rem; margin-bottom:0.75rem;">🖼️</div>
+      <h3 style="font-size:1.05rem; margin-bottom:0.4rem;">Imágenes desde Drive</h3>
+      <p style="color:var(--text-muted); font-size:0.9rem;">
+        Usa tus propias imágenes de marca almacenadas en Google Drive. Sin subir nada manualmente.
+      </p>
+    </div>
+    <div class="card">
+      <div style="font-size:1.8rem; margin-bottom:0.75rem;">🤖</div>
+      <h3 style="font-size:1.05rem; margin-bottom:0.4rem;">IA contextualizada</h3>
+      <p style="color:var(--text-muted); font-size:0.9rem;">
+        Claude genera captions, hashtags y CTA adaptados al tono y sector de tu empresa.
+      </p>
+    </div>
+    <div class="card">
+      <div style="font-size:1.8rem; margin-bottom:0.75rem;">⚡</div>
+      <h3 style="font-size:1.05rem; margin-bottom:0.4rem;">Bajo costo por imagen</h3>
+      <p style="color:var(--text-muted); font-size:0.9rem;">
+        La composición de imágenes es 100% local (Pillow). Solo se usan tokens para el texto.
+      </p>
+    </div>
+    <div class="card">
+      <div style="font-size:1.8rem; margin-bottom:0.75rem;">📐</div>
+      <h3 style="font-size:1.05rem; margin-bottom:0.4rem;">Formatos nativos</h3>
+      <p style="color:var(--text-muted); font-size:0.9rem;">
+        Instagram 1080×1080 y Facebook 1200×630. Descarga lista para publicar.
+      </p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:2rem;">
+    <h2 style="font-size:1.1rem; margin-bottom:1rem;">Configuración actual de marca</h2>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem;">
+      <div>
+        <div style="color:var(--text-muted); font-size:0.8rem; margin-bottom:0.2rem;">Empresa</div>
+        <div style="font-weight:600;">{{ brand.company_name }}</div>
+      </div>
+      <div>
+        <div style="color:var(--text-muted); font-size:0.8rem; margin-bottom:0.2rem;">Sector</div>
+        <div style="font-weight:600;">{{ brand.industry }}</div>
+      </div>
+      <div>
+        <div style="color:var(--text-muted); font-size:0.8rem; margin-bottom:0.2rem;">Tono</div>
+        <div style="font-weight:600;">{{ brand.tone }}</div>
+      </div>
+      <div>
+        <div style="color:var(--text-muted); font-size:0.8rem; margin-bottom:0.2rem;">Color principal</div>
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <span style="display:inline-block; width:18px; height:18px; border-radius:4px; background:{{ brand.primary_color }};"></span>
+          <span style="font-weight:600;">{{ brand.primary_color }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

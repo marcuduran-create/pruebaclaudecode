@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+{% block title %}Generador de Contenido{% endblock %}
+
+{% block head %}
+<style>
+  .generator-grid {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  @media (max-width: 800px) {
+    .generator-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Drive image picker */
+  .drive-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    max-height: 320px;
+    overflow-y: auto;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    background: var(--surface2);
+  }
+  .drive-thumb {
+    aspect-ratio: 1;
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 2.5px solid transparent;
+    transition: border-color 0.15s;
+    position: relative;
+  }
+  .drive-thumb img {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  .drive-thumb.selected { border-color: var(--primary); }
+  .drive-thumb.selected::after {
+    content: "✓";
+    position: absolute; inset: 0;
+    background: rgba(26,115,232,0.35);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; color: #fff; font-weight: 700;
+  }
+  .drive-placeholder {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100px;
+    color: var(--text-muted); font-size: 0.9rem; text-align: center;
+  }
+
+  /* Result panel */
+  .result-image-wrap {
+    border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    aspect-ratio: 1;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+  .result-image-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+  .content-result { display: none; }
+  .content-result.visible { display: block; }
+
+  .tag {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 0.25rem 0.65rem;
+    font-size: 0.82rem;
+    color: var(--primary);
+    margin: 0.2rem 0.1rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width:1080px;">
+  <div class="section-header">
+    <h1>✨ Generador de Contenido</h1>
+    <p>Selecciona una imagen de Drive, define el tema y genera tu post listo para publicar.</p>
+  </div>
+
+  <div class="generator-grid">
+    <!-- LEFT: Controls -->
+    <div style="display:flex; flex-direction:column; gap:1.2rem;">
+      <!-- Drive image picker -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+          <h3 style="font-size:0.95rem;">1. Imagen desde Drive</h3>
+          <button class="btn btn-outline" style="font-size:0.78rem; padding:0.3rem 0.7rem;" onclick="loadDriveImages()">
+            🔄 Recargar
+          </button>
+        </div>
+        <div id="drive-grid" class="drive-grid">
+          <div class="drive-placeholder" style="grid-column:1/-1;">
+            <div>
+              <div style="font-size:1.5rem; margin-bottom:0.4rem;">☁️</div>
+              Cargando imágenes de Drive...
+            </div>
+          </div>
+        </div>
+        <div id="selected-name" style="font-size:0.78rem; color:var(--text-muted); margin-top:0.5rem; min-height:1.2em;"></div>
+      </div>
+
+      <!-- Form -->
+      <div class="card">
+        <h3 style="font-size:0.95rem; margin-bottom:1rem;">2. Define el contenido</h3>
+
+        <div class="form-group">
+          <label for="platform">Plataforma</label>
+          <select id="platform">
+            <option value="instagram">📸 Instagram (1080×1080)</option>
+            <option value="facebook">👥 Facebook (1200×630)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="topic">Tema o campaña *</label>
+          <input type="text" id="topic" placeholder="Ej: lanzamiento nuevo producto, tips de productividad, oferta de verano..." />
+        </div>
+
+        <div class="form-group">
+          <label for="extra_context">Contexto adicional (opcional)</label>
+          <textarea id="extra_context" rows="3"
+            placeholder="Precio, características, fecha del evento, mensaje clave..."></textarea>
+        </div>
+
+        <button class="btn btn-primary" id="generate-btn" onclick="generate()"
+                style="width:100%; justify-content:center; font-size:1rem; padding:0.75rem;">
+          ✨ Generar post
+        </button>
+        <div id="error-msg" class="alert alert-error" style="display:none; margin-top:0.75rem;"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Result -->
+    <div>
+      <div class="card">
+        <h3 style="font-size:0.95rem; margin-bottom:1rem;">3. Resultado</h3>
+
+        <div class="result-image-wrap" id="result-image-wrap">
+          <div style="text-align:center;">
+            <div style="font-size:2rem; margin-bottom:0.4rem;">🖼️</div>
+            El post generado aparecerá aquí
+          </div>
+        </div>
+
+        <div class="content-result" id="content-result">
+          <div style="margin-top:1rem; display:flex; gap:0.6rem; flex-wrap:wrap;">
+            <a id="download-btn" href="#" download class="btn btn-accent" style="flex:1; justify-content:center;">
+              ⬇️ Descargar imagen
+            </a>
+            <button class="btn btn-outline" onclick="copyCaption()" style="flex:1; justify-content:center;">
+              📋 Copiar caption
+            </button>
+          </div>
+
+          <div style="margin-top:1.2rem;">
+            <label style="font-size:0.78rem; color:var(--text-muted); display:block; margin-bottom:0.4rem;">CAPTION</label>
+            <div id="result-caption"
+                 style="background:var(--surface2); border-radius:8px; padding:0.8rem; font-size:0.92rem; line-height:1.5; white-space:pre-wrap;">
+            </div>
+          </div>
+
+          <div style="margin-top:1rem;">
+            <label style="font-size:0.78rem; color:var(--text-muted); display:block; margin-bottom:0.4rem;">HASHTAGS</label>
+            <div id="result-hashtags"></div>
+          </div>
+
+          <div style="margin-top:1rem;">
+            <label style="font-size:0.78rem; color:var(--text-muted); display:block; margin-bottom:0.4rem;">CTA</label>
+            <div id="result-cta"
+                 style="background:var(--surface2); border-radius:8px; padding:0.75rem; font-size:0.9rem; color:var(--accent);">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let selectedFileId = null;
+let selectedFileName = null;
+let driveImages = [];
+
+async function loadDriveImages() {
+  const grid = document.getElementById('drive-grid');
+  grid.innerHTML = '<div class="drive-placeholder" style="grid-column:1/-1;"><div><div style="font-size:1.5rem;margin-bottom:0.4rem">⏳</div>Cargando...</div></div>';
+
+  try {
+    const res = await fetch('/drive/images');
+    driveImages = await res.json();
+
+    if (!Array.isArray(driveImages) || driveImages.length === 0) {
+      grid.innerHTML = `<div class="drive-placeholder" style="grid-column:1/-1;">
+        <div>
+          <div style="font-size:1.5rem;margin-bottom:0.4rem">📂</div>
+          No se encontraron imágenes.<br>
+          <small>Verifica las credenciales y el GOOGLE_DRIVE_FOLDER_ID en .env</small>
+        </div>
+      </div>`;
+      return;
+    }
+
+    grid.innerHTML = '';
+    driveImages.forEach(f => {
+      const div = document.createElement('div');
+      div.className = 'drive-thumb';
+      div.dataset.id = f.id;
+      div.dataset.name = f.name;
+
+      if (f.thumbnail) {
+        div.innerHTML = `<img src="${f.thumbnail}" alt="${f.name}" title="${f.name}" loading="lazy" />`;
+      } else {
+        div.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:0.7rem;color:var(--text-muted);text-align:center;padding:4px;">${f.name}</div>`;
+      }
+
+      div.addEventListener('click', () => selectImage(f.id, f.name, div));
+      grid.appendChild(div);
+    });
+  } catch (e) {
+    grid.innerHTML = `<div class="drive-placeholder" style="grid-column:1/-1;">
+      <div style="color:#e07c87;">Error conectando con Drive.<br><small>${e.message}</small></div>
+    </div>`;
+  }
+}
+
+function selectImage(fileId, fileName, el) {
+  document.querySelectorAll('.drive-thumb').forEach(t => t.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedFileId = fileId;
+  selectedFileName = fileName;
+  document.getElementById('selected-name').textContent = '✓ ' + fileName;
+}
+
+async function generate() {
+  const topic = document.getElementById('topic').value.trim();
+  const platform = document.getElementById('platform').value;
+  const extraContext = document.getElementById('extra_context').value.trim();
+  const btn = document.getElementById('generate-btn');
+  const errDiv = document.getElementById('error-msg');
+
+  errDiv.style.display = 'none';
+
+  if (!selectedFileId) {
+    showError('Selecciona una imagen de Drive primero.');
+    return;
+  }
+  if (!topic) {
+    showError('Escribe el tema del post.');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Generando...';
+
+  try {
+    const res = await fetch('/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        drive_file_id: selectedFileId,
+        topic,
+        platform,
+        extra_context: extraContext,
+      }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.detail || 'Error desconocido');
+    }
+
+    // Show result
+    const wrap = document.getElementById('result-image-wrap');
+    wrap.innerHTML = `<img src="${data.image_url}?t=${Date.now()}" alt="Post generado" />`;
+
+    document.getElementById('download-btn').href = data.download_url;
+
+    document.getElementById('result-caption').textContent = data.caption;
+
+    const hashDiv = document.getElementById('result-hashtags');
+    hashDiv.innerHTML = (data.hashtags || []).map(h => `<span class="tag">${h}</span>`).join('');
+
+    document.getElementById('result-cta').textContent = data.cta;
+
+    document.getElementById('content-result').classList.add('visible');
+  } catch (e) {
+    showError(e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '✨ Generar post';
+  }
+}
+
+function showError(msg) {
+  const div = document.getElementById('error-msg');
+  div.textContent = '⚠️ ' + msg;
+  div.style.display = 'block';
+}
+
+async function copyCaption() {
+  const caption = document.getElementById('result-caption').textContent;
+  const hashtags = Array.from(document.querySelectorAll('#result-hashtags .tag'))
+    .map(t => t.textContent).join(' ');
+  await navigator.clipboard.writeText(caption + '\n\n' + hashtags);
+  const btn = event.target;
+  const orig = btn.innerHTML;
+  btn.innerHTML = '✓ ¡Copiado!';
+  setTimeout(() => btn.innerHTML = orig, 1800);
+}
+
+// Load Drive images on page load
+loadDriveImages();
+</script>
+{% endblock %}

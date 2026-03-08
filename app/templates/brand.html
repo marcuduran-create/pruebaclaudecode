@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Configuración de Marca{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width:680px;">
+  <div class="section-header">
+    <h1>Configuración de Marca</h1>
+    <p>Define la identidad de tu empresa para que el contenido generado sea siempre coherente.</p>
+  </div>
+
+  {% if request.query_params.get('saved') %}
+  <div class="alert alert-success">✓ Configuración guardada correctamente.</div>
+  {% endif %}
+
+  <form method="POST" action="/brand" class="card">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:0 1.2rem;">
+      <div class="form-group" style="grid-column:1/-1;">
+        <label for="company_name">Nombre de la empresa *</label>
+        <input type="text" id="company_name" name="company_name"
+               value="{{ brand.company_name }}" required placeholder="Ej: Acme Technologies" />
+      </div>
+
+      <div class="form-group">
+        <label for="industry">Sector / Industria *</label>
+        <input type="text" id="industry" name="industry"
+               value="{{ brand.industry }}" required placeholder="Ej: Software B2B, Retail, Salud..." />
+      </div>
+
+      <div class="form-group">
+        <label for="website">Sitio web</label>
+        <input type="text" id="website" name="website"
+               value="{{ brand.get('website', '') }}" placeholder="www.miempresa.com" />
+      </div>
+
+      <div class="form-group" style="grid-column:1/-1;">
+        <label for="tagline">Tagline / Eslogan *</label>
+        <input type="text" id="tagline" name="tagline"
+               value="{{ brand.tagline }}" required placeholder="Ej: Construyendo el futuro juntos" />
+      </div>
+
+      <div class="form-group" style="grid-column:1/-1;">
+        <label for="tone">Tono de comunicación *</label>
+        <input type="text" id="tone" name="tone"
+               value="{{ brand.tone }}" required
+               placeholder="Ej: profesional, cercano, innovador, directo..." />
+        <span style="font-size:0.78rem; color:var(--text-muted);">
+          Describe el estilo de voz de tu marca (separado por comas).
+        </span>
+      </div>
+
+      <div class="form-group">
+        <label for="primary_color">Color principal</label>
+        <div style="display:flex; gap:0.5rem; align-items:center;">
+          <input type="color" id="primary_color" name="primary_color"
+                 value="{{ brand.primary_color }}" style="width:60px; flex-shrink:0;" />
+          <input type="text" id="primary_color_hex" value="{{ brand.primary_color }}"
+                 placeholder="#1A73E8" style="flex:1;"
+                 oninput="document.getElementById('primary_color').value=this.value" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="secondary_color">Color secundario (texto overlay)</label>
+        <div style="display:flex; gap:0.5rem; align-items:center;">
+          <input type="color" id="secondary_color" name="secondary_color"
+                 value="{{ brand.secondary_color }}" style="width:60px; flex-shrink:0;" />
+          <input type="text" value="{{ brand.secondary_color }}"
+                 placeholder="#FFFFFF" style="flex:1;"
+                 oninput="document.getElementById('secondary_color').value=this.value" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="accent_color">Color de acento</label>
+        <div style="display:flex; gap:0.5rem; align-items:center;">
+          <input type="color" id="accent_color" name="accent_color"
+                 value="{{ brand.get('accent_color','#FF6B35') }}" style="width:60px; flex-shrink:0;" />
+          <input type="text" value="{{ brand.get('accent_color','#FF6B35') }}"
+                 placeholder="#FF6B35" style="flex:1;"
+                 oninput="document.getElementById('accent_color').value=this.value" />
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:0.5rem; display:flex; justify-content:flex-end; gap:0.75rem;">
+      <a href="/" class="btn btn-outline">Cancelar</a>
+      <button type="submit" class="btn btn-primary">Guardar cambios</button>
+    </div>
+  </form>
+
+  <div class="card" style="margin-top:1.5rem;">
+    <h3 style="font-size:0.95rem; margin-bottom:0.75rem; color:var(--text-muted);">
+      Google Drive — Credenciales
+    </h3>
+    <p style="font-size:0.88rem; color:var(--text-muted); line-height:1.6;">
+      Para conectar Google Drive necesitas:
+    </p>
+    <ol style="font-size:0.88rem; color:var(--text-muted); line-height:1.8; margin:0.5rem 0 0 1.2rem;">
+      <li>Crear una <strong style="color:var(--text);">cuenta de servicio</strong> en Google Cloud Console.</li>
+      <li>Descargar el JSON de credenciales y guardarlo como <code style="color:var(--primary);">credentials.json</code> en la raíz del proyecto.</li>
+      <li>Compartir tu carpeta de Drive con el email de la cuenta de servicio.</li>
+      <li>Añadir el <strong style="color:var(--text);">GOOGLE_DRIVE_FOLDER_ID</strong> al archivo <code style="color:var(--primary);">.env</code>.</li>
+    </ol>
+  </div>
+</div>
+{% endblock %}
